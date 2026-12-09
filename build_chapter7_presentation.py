@@ -276,15 +276,12 @@ def frame(c: DualCanvas, number: int, title: str, source: str):
         c.rect(start_x + i*(seg_w+gap), 7.14, seg_w, 0.055, C["teal"] if i < number else C["line"], radius=0.025)
 
 
-def script_card(c: DualCanvas, text: str, dark=False):
-    bg = C["navy2"] if dark else C["white"]
-    border = C["navy2"] if dark else C["line"]
-    main = C["white"] if dark else C["ink"]
-    label = C["gold"] if dark else C["teal"]
-    c.rect(0.68, 5.08, 11.97, 1.73, bg, radius=0.14, line=border, line_width=0.7)
-    c.rect(12.42, 5.30, 0.09, 1.28, label, radius=0.035)
-    c.text(8.65, 5.20, 3.60, 0.25, "متن پیشنهادی برای ارائه", size=10.8, color=label, bold=True, align="right", margin=0)
-    c.text(0.97, 5.51, 11.12, 1.12, text, size=14.1 if not dark else 14.6, color=main, align="right", valign="top", margin=0.02, leading=1.20)
+def takeaway_card(c: DualCanvas, text: str):
+    """A short visual takeaway; the full speaking script lives in PowerPoint notes."""
+    c.rect(0.68, 5.22, 11.97, 1.16, C["mint2"], radius=0.14, line=C["line"], line_width=0.7)
+    c.rect(12.42, 5.43, 0.09, 0.74, C["teal"], radius=0.035)
+    c.text(9.36, 5.33, 2.85, 0.23, "نکته کلیدی", size=10.4, color=C["teal"], bold=True, align="right", margin=0)
+    c.text(0.98, 5.67, 11.15, 0.50, text, size=14.5, color=C["ink"], bold=True, align="right", valign="middle", margin=0.01, leading=1.12)
 
 
 def add_card(c: DualCanvas, x, y, w, h, title, body="", accent=None, fill=None, title_size=17.0, body_size=13.2, title_color=None, body_color=None):
@@ -355,6 +352,20 @@ SLIDES = [
     },
 ]
 
+TAKEAWAYS = [
+    "",
+    "ماده ۱۱، هیأت را در جایگاه هماهنگ‌کننده ملیِ نهادهای اصلی نظام صنفی قرار می‌دهد.",
+    "در ترکیب هیأت، دولت، نهادهای صنفی و اقتصادی و نقش نظارتی مجلس کنار هم قرار می‌گیرند.",
+    "قانون میان عضوِ رأی‌دهنده، ناظر و کارشناسِ دعوت‌شده تفاوت می‌گذارد.",
+    "دبیرخانه، هماهنگی و آماده‌سازی کارهای هیأت را پشتیبانی می‌کند.",
+    "اختیارهای ماده ۵۵ از سلامت تشکل‌ها تا نظارت و چارچوب بازار را دربرمی‌گیرند.",
+    "دستورالعمل ملی زمانی اثر دارد که مسیر اجرا و نظارت محلی هم روشن باشد.",
+    "چارچوب نرخ‌گذاری ملی و تعیین نرخ در سطح محلی، دو بخش مکمل‌اند.",
+    "نظارت مؤثر باید مستند به قانون، شفاف و پاسخ‌گو باشد.",
+    "ماده ۵۶ از تفویض بخشی از وظایف سخن می‌گوید، نه واگذاری همه اختیارها.",
+    "",
+]
+
 
 def draw_cover(c: DualCanvas):
     c.background(C["navy"])
@@ -378,7 +389,16 @@ def draw_cover(c: DualCanvas):
         c.text(x-0.53, y+0.27, 1.06, 0.25, label, size=10.5, color="#D8E6E8", bold=True, align="center", margin=0)
     c.rect(0.70, 4.65, 4.70, 0.32, C["navy2"], radius=0.12)
     c.text(0.82, 4.67, 4.45, 0.25, "ترکیب  ·  دبیرخانه  ·  اختیارها  ·  تفویض", size=10.5, color=C["mint"], align="center", margin=0)
-    script_card(c, SLIDES[0]["script"], dark=True)
+    cover_items = [
+        (8.85, "۵۳", "ترکیب هیأت", C["teal"]),
+        (4.78, "۵۴", "دبیرخانه", C["coral"]),
+        (0.71, "۵۵", "اختیار و تفویض", C["gold"]),
+    ]
+    for x, number, label, accent in cover_items:
+        c.rect(x, 5.45, 3.78, 0.83, C["navy2"], radius=0.14, line=C["line_dark"], line_width=0.7)
+        c.circle(x+3.34, 5.87, 0.19, accent)
+        c.text(x+3.08, 5.69, 0.52, 0.33, number, size=10.7, color=C["white"], bold=True, align="center", margin=0)
+        c.text(x+0.24, 5.63, 2.66, 0.47, label, size=15.3, color=C["white"], bold=True, align="right", margin=0)
     c.line(0.68, 7.02, 12.65, 7.02, C["line_dark"], 0.8)
     c.text(0.73, 7.08, 5.4, 0.20, "قانون نظام صنفی کشور  |  فصل هفتم", size=8.6, color="#AFC7D1", align="left", margin=0)
     c.text(11.50, 7.07, 1.12, 0.22, "۰۱ / ۱۱", size=9, color="#AFC7D1", bold=True, align="right", margin=0)
@@ -408,7 +428,7 @@ def draw_slide_2(c):
         c.text(x+0.15, 4.02, 2.45, 0.30, sub, size=11.3, color=C["muted"], align="center", margin=0.01)
     c.rect(2.22, 4.65, 8.86, 0.28, C["mint"], radius=0.11)
     c.text(2.35, 4.65, 8.60, 0.26, "ماده ۱۱: برنامه‌ریزی  ·  هدایت  ·  هماهنگی  ·  نظارت", size=11.2, color=C["teal"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[1]["script"])
+    takeaway_card(c, TAKEAWAYS[1])
 
 
 def draw_slide_3(c):
@@ -417,7 +437,7 @@ def draw_slide_3(c):
     add_card(c, 0.73, 1.55, 5.73, 1.42, "تشکل‌ها و اقتصاد", "هیأت‌رئیسه اتاق اصناف ایران  ·  رئیس اتاق بازرگانی  ·  دبیرکل اتاق تعاون  ·  نماینده بسیج اصناف", accent=C["gold"], fill=C["gold2"], title_size=17, body_size=13.2)
     add_card(c, 6.88, 3.16, 5.73, 1.42, "نهادهای عمومی", "رئیس شورای عالی استان‌ها  ·  فرمانده نیروی انتظامیِ نام‌برده در قانون", accent=C["coral"], fill=C["coral2"], title_size=17, body_size=13.5)
     add_card(c, 0.73, 3.16, 5.73, 1.42, "مجلس؛ نقش نظارتی", "دو نماینده از کمیسیون اقتصادی مجلس  ·  ناظر، بدون حق رأی", accent=C["teal"], fill=C["blue2"], title_size=17, body_size=13.5)
-    script_card(c, SLIDES[2]["script"])
+    takeaway_card(c, TAKEAWAYS[2])
 
 
 def draw_slide_4(c):
@@ -436,7 +456,7 @@ def draw_slide_4(c):
     c.rect(1.14, 3.82, 11.04, 0.82, C["navy"], radius=0.14)
     c.circle(11.76, 4.23, 0.13, C["gold"])
     c.text(1.52, 3.96, 10.03, 0.48, "نصاب رسمیت جلسه: حضور اکثریت نسبی اعضا  |  وزیران دیگر: بر اساس دستور جلسه، با حق رأی", size=14.0, color=C["white"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[3]["script"])
+    takeaway_card(c, TAKEAWAYS[3])
 
 
 def draw_slide_5(c):
@@ -455,7 +475,7 @@ def draw_slide_5(c):
     add_card(c, 4.88, 2.78, 3.58, 1.65, "تهیه و تدوین", "آماده‌سازی مکتوبات لازم برای تصویب هیأت", accent=C["gold"], fill=C["gold2"], title_size=16, body_size=12.8)
     add_card(c, 0.88, 2.78, 3.58, 1.65, "ارائه پیشنهاد", "پشتیبانی کارشناسی از تصمیم‌سازی", accent=C["coral"], fill=C["coral2"], title_size=16, body_size=12.8)
     c.text(2.20, 4.55, 8.95, 0.30, "تشکیلات اداری و مالی: تابع آیین‌نامه مصوب وزیر صنعت، معدن و تجارت", size=11.2, color=C["muted"], align="center", margin=0)
-    script_card(c, SLIDES[4]["script"])
+    takeaway_card(c, TAKEAWAYS[4])
 
 
 def draw_slide_6(c):
@@ -472,7 +492,7 @@ def draw_slide_6(c):
         c.text(x+0.25, 1.83, 3.15, 0.56, title, size=17.2, color=C["navy"], bold=True, align="right", margin=0.01)
         c.line(x+0.25, 2.51, x+3.52, 2.51, C["line"], 0.8)
         c.text(x+0.25, 2.72, 3.26, 1.84, body, size=13.5, color=C["ink"], align="right", valign="top", margin=0.01, leading=1.18)
-    script_card(c, SLIDES[5]["script"])
+    takeaway_card(c, TAKEAWAYS[5])
 
 
 def draw_slide_7(c):
@@ -494,7 +514,7 @@ def draw_slide_7(c):
         c.text(x, 2.46, 0.39, 0.42, "←", size=25, color=C["teal"], bold=True, align="center", margin=0)
     c.rect(1.12, 4.12, 11.08, 0.52, C["mint"], radius=0.12)
     c.text(1.30, 4.16, 10.72, 0.41, "نمونه: دستورالعمل نظارت بر چگونگی صدور پروانه کسب  |  جزئیات اجرا تابع مقرره مربوط است", size=12.1, color=C["teal"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[6]["script"])
+    takeaway_card(c, TAKEAWAYS[6])
 
 
 def draw_slide_8(c):
@@ -528,7 +548,7 @@ def draw_slide_8(c):
         c.text(x, 3.25, 0.38, 0.34, "←", size=21, color=C["teal"], bold=True, align="center", margin=0)
     c.rect(1.65, 4.10, 10.02, 0.47, C["gold2"], radius=0.12)
     c.text(1.82, 4.13, 9.68, 0.37, "پیوند ماده ۵۵ «دستورالعمل» با ماده ۵۱ «تعیین نرخ و اطلاع‌رسانی»", size=11.5, color=C["ink"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[7]["script"])
+    takeaway_card(c, TAKEAWAYS[7])
 
 
 def draw_slide_9(c):
@@ -547,7 +567,7 @@ def draw_slide_9(c):
         c.text(x+0.22, 2.94, 3.22, 0.93, body, size=13.2, color=C["ink"], align="right", valign="top", margin=0.01, leading=1.15)
     c.rect(3.20, 4.49, 6.93, 0.34, C["navy"], radius=0.12)
     c.text(3.38, 4.52, 6.58, 0.25, "نظارت مؤثر = اختیار قانونی + تصمیم مستند + پاسخ‌گویی", size=11.5, color=C["white"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[8]["script"])
+    takeaway_card(c, TAKEAWAYS[8])
 
 
 def draw_slide_10(c):
@@ -568,7 +588,7 @@ def draw_slide_10(c):
         c.rect(x, 3.80, 3.48, 0.64, C["blue2"], radius=0.12)
         c.circle(x+3.11, 4.12, 0.09, C["teal"])
         c.text(x+0.17, 3.89, 2.77, 0.43, label, size=13.0, color=C["ink"], bold=True, align="center", margin=0)
-    script_card(c, SLIDES[9]["script"])
+    takeaway_card(c, TAKEAWAYS[9])
 
 
 def draw_slide_11(c):
@@ -584,16 +604,48 @@ def draw_slide_11(c):
         c.text(x+3.25, 1.67, 0.30, 0.24, n, size=10.7, color=C["white"], bold=True, align="center", margin=0)
         c.text(x+0.18, 1.56, 2.88, 0.30, title, size=15.3, color=C["navy"], bold=True, align="right", margin=0)
         c.text(x+0.18, 1.91, 3.15, 0.28, sub, size=10.7, color=C["muted"], align="right", margin=0)
-    c.rect(0.73, 2.62, 11.90, 2.18, C["white"], radius=0.14, line=C["line"], line_width=0.7)
-    c.text(8.90, 2.73, 3.60, 0.32, "منابع و مطالعه تکمیلی", size=13.2, color=C["teal"], bold=True, align="right", margin=0)
-    refs = (
-        "۱) قانون نظام صنفی کشور، فصل هفتم، مواد ۵۳ تا ۵۶؛ متن PDF پیوست. نسخه پیوست: اصلاحات تا ۱۴۰۳/۰۵/۰۲.\n"
-        "۲) پایگاه اختبار، متن قانون نظام صنفی کشور: ekhtebar.ir/قانون-نظام-صنفی-کشور\n"
-        "۳) اتاق اصناف ایران، فصل هفتم و مواد ۵۳ تا ۵۶: otaghasnafeiran.ir/gf7/\n"
-        "۴) اتاق اصناف ایران، دستورالعمل نرخ‌گذاری و نظارت بر صدور پروانه کسب: otaghasnafeiran.ir/df12/  ·  otaghasnafeiran.ir/df9/"
-    )
-    c.text(1.00, 3.10, 11.42, 1.56, refs, size=10.8, color=C["muted"], align="right", valign="top", margin=0.01, leading=1.17)
-    script_card(c, SLIDES[10]["script"])
+    c.rect(0.73, 2.62, 11.90, 4.08, C["white"], radius=0.14, line=C["line"], line_width=0.7)
+    c.text(8.90, 2.77, 3.60, 0.32, "منابع و مطالعه تکمیلی", size=13.2, color=C["teal"], bold=True, align="right", margin=0)
+    refs = [
+        "قانون نظام صنفی کشور، فصل هفتم، مواد ۵۳ تا ۵۶؛ متن PDF پیوست (اصلاحات تا ۱۴۰۳/۰۵/۰۲).",
+        "پایگاه اختبار، متن قانون نظام صنفی کشور: ekhtebar.ir/قانون-نظام-صنفی-کشور",
+        "اتاق اصناف ایران، فصل هفتم و مواد ۵۳ تا ۵۶: otaghasnafeiran.ir/gf7/",
+        "اتاق اصناف ایران، دستورالعمل نرخ‌گذاری و نظارت بر صدور پروانه کسب: otaghasnafeiran.ir/df12/  ·  otaghasnafeiran.ir/df9/",
+    ]
+    for i, ref in enumerate(refs):
+        y = 3.23 + i*0.78
+        c.rect(1.00, y, 11.36, 0.60, C["paper"], radius=0.10, line=C["line"], line_width=0.55)
+        c.circle(12.02, y+0.30, 0.15, C["teal"] if i < 2 else C["gold"])
+        c.text(11.88, y+0.20, 0.28, 0.20, fa_num(i+1), size=9.2, color=C["white"], bold=True, align="center", margin=0)
+        c.text(1.25, y+0.07, 10.34, 0.46, ref, size=10.9, color=C["ink"], align="right", valign="middle", margin=0.01, leading=1.10)
+
+
+def add_speaker_notes(slide, note_text: str):
+    """Place the full read-aloud script in the slide's standard PowerPoint Notes pane."""
+    tf = slide.notes_slide.notes_text_frame
+    tf.text = note_text
+    tf.word_wrap = True
+    for paragraph in tf.paragraphs:
+        paragraph.alignment = PP_ALIGN.RIGHT
+        paragraph.space_before = Pt(0)
+        paragraph.space_after = Pt(5)
+        paragraph.line_spacing = 1.18
+        ppr = paragraph._p.get_or_add_pPr()
+        ppr.set("rtl", "1")
+        for run in paragraph.runs:
+            run.font.name = PPT_FONT
+            run.font.size = Pt(16)
+            run.font.color.rgb = ppt_rgb(C["ink"])
+            rpr = run._r.get_or_add_rPr()
+            rpr.set("lang", "fa-IR")
+            rpr.set("rtl", "1")
+            from pptx.oxml.xmlchemy import OxmlElement
+            for tag in ("a:latin", "a:ea", "a:cs"):
+                node = rpr.find(qn(tag))
+                if node is None:
+                    node = OxmlElement(tag)
+                    rpr.append(node)
+                node.set("typeface", PPT_FONT)
 
 
 def create_deck():
@@ -616,10 +668,11 @@ def create_deck():
     pdf.setSubject("ارائه آموزشی درباره مواد ۵۳ تا ۵۶ قانون نظام صنفی کشور")
 
     draw_functions = [draw_cover, draw_slide_2, draw_slide_3, draw_slide_4, draw_slide_5, draw_slide_6, draw_slide_7, draw_slide_8, draw_slide_9, draw_slide_10, draw_slide_11]
-    for draw in draw_functions:
+    for index, draw in enumerate(draw_functions):
         slide = prs.slides.add_slide(blank)
         dual = DualCanvas(PptxRenderer(slide), PdfRenderer(pdf))
         draw(dual)
+        add_speaker_notes(slide, SLIDES[index]["script"])
         pdf.showPage()
 
     prs.core_properties.title = "فصل هفتم قانون نظام صنفی کشور — هیأت عالی نظارت"
